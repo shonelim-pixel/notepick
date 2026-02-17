@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0A0E17">
+  <meta name="description" content="NotebookLM을 200% 활용하는 프롬프트 모음 - 클릭 두 번으로 완성하는 프롬프트">
+  <meta property="og:title" content="노트픽 NotePick">
+  <meta property="og:description" content="NotebookLM을 200% 활용하는 프롬프트 모음">
+  <meta property="og:type" content="website">
+  <title>노트픽 NotePick</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0A0E17;
+      --bg-secondary: #111827;
+      --bg-card: #1A2035;
+      --bg-card-hover: #222B45;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #5C7AFF;
+      --accent-glow: rgba(92, 122, 255, 0.3);
+      --border: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --success: #10B981;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Noto Sans KR', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* ===== LAYOUT CONTAINER ===== */
+    .app-container {
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 14, 23, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      padding-top: calc(14px + var(--safe-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #5C7AFF 0%, #44E5E7 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -1px;
+      box-shadow: 0 2px 12px rgba(92, 122, 255, 0.4);
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-title span {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 11px;
+      margin-left: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .header-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .header-btn:hover, .header-btn:active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+
+    .header-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: var(--transition);
+    }
+
+    .back-btn:hover { color: var(--text-primary); }
+    .back-btn svg { width: 16px; height: 16px; }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(20px + var(--safe-bottom));
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInBack {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ===== MAIN CATEGORIES (Step 1) ===== */
+    .hero-section {
+      padding: 20px 18px 12px;
+    }
+
+    .hero-tagline {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .hero-tagline .accent {
+      background: linear-gradient(135deg, #5C7AFF, #44E5E7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .categories-grid {
+      padding: 8px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: var(--radius);
+    }
+
+    .category-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .category-card:hover::before { opacity: 0.04; }
+    .category-card:active { transform: translateY(0); }
+
+    .cat-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cat-info {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cat-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      margin-bottom: 2px;
+    }
+
+    .cat-name-en {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cat-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .cat-arrow {
+      color: var(--text-muted);
+      font-size: 16px;
+      transition: var(--transition);
+      position: relative;
+      z-index: 1;
+    }
+
+    .category-card:hover .cat-arrow {
+      color: var(--text-primary);
+      transform: translateX(3px);
+    }
+
+    /* ===== SUB CATEGORIES (Step 2) ===== */
+    .sub-header {
+      padding: 16px 18px 12px;
+    }
+
+    .sub-header-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-header-count {
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(92, 122, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .subcategory-section {
+      padding: 0 18px 16px;
+    }
+
+    .subcategory-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subcategory-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .prompt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .prompt-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .prompt-card:active { transform: translateY(0); }
+
+    .prompt-emoji {
+      font-size: 28px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .prompt-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .prompt-title-en {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .prompt-moods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mood-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ===== RESULT SCREEN (Step 3) ===== */
+    .result-header {
+      padding: 16px 18px 8px;
+    }
+
+    .result-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .result-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .result-cards {
+      padding: 8px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .result-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card);
+    }
+
+    .result-card-top {
+      padding: 16px 16px 12px;
+      position: relative;
+    }
+
+    .result-card-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      padding-right: 36px;
+    }
+
+    .result-card-label .emoji { font-size: 20px; }
+
+    .result-card-mood {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .result-card-mood .mood-tag { font-size: 10px; }
+
+    .result-prompt-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      border: 1px solid var(--border);
+      position: relative;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .result-preview {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding: 6px 0 0;
+      border-top: 1px dashed var(--border);
+    }
+
+    .result-card-actions {
+      display: flex;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-action-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .result-action-btn:hover, .result-action-btn:active {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+    }
+
+    .result-action-btn.copy-btn:hover, .result-action-btn.copy-btn:active {
+      color: var(--accent);
+    }
+
+    .result-action-btn.open-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .result-action-btn.open-btn:hover, .result-action-btn.open-btn:active {
+      color: var(--success);
+    }
+
+    .result-action-btn.copied {
+      color: var(--success) !important;
+    }
+
+    .result-action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ===== FAVORITES ===== */
+    .favorites-section {
+      padding: 0 18px 16px;
+    }
+
+    .favorites-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .favorites-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .fav-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fav-card:hover, .fav-card:active {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .fav-emoji { font-size: 18px; }
+    .fav-info { flex: 1; min-width: 0; }
+
+    .fav-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-cat {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .fav-remove {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .fav-remove:hover, .fav-remove:active { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+    .empty-favorites {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .empty-favorites .big-emoji {
+      font-size: 32px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* ===== SEARCH ===== */
+    .search-wrap {
+      padding: 8px 18px 0;
+      display: none;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .search-wrap.visible { display: block; }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px 10px 36px;
+      font-size: 16px; /* prevent iOS zoom */
+      font-family: inherit;
+      color: var(--text-primary);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    .search-icon {
+      position: absolute;
+      left: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-results {
+      padding: 8px 18px 16px;
+    }
+
+    .search-results-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast .toast-icon { font-size: 14px; }
+
+    /* ===== RANDOM BUTTON ===== */
+    .random-pick {
+      margin: 0 18px 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(92, 122, 255, 0.12), rgba(68, 229, 231, 0.08));
+      border: 1px solid rgba(92, 122, 255, 0.2);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .random-pick:hover, .random-pick:active {
+      background: linear-gradient(135deg, rgba(92, 122, 255, 0.18), rgba(68, 229, 231, 0.12));
+      border-color: rgba(92, 122, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .random-pick .dice {
+      font-size: 22px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .random-pick-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .random-pick-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ===== FAVORITE STAR ===== */
+    .fav-star {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(0,0,0,0.3);
+      color: var(--text-muted);
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      z-index: 2;
+    }
+
+    .fav-star:hover, .fav-star:active { color: #fbbf24; background: rgba(251, 191, 36, 0.15); }
+    .fav-star.active { color: #fbbf24; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 380px) {
+      .prompts-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-tagline {
+        font-size: 20px;
+      }
+    }
+
+    @media (min-width: 521px) {
+      .app-container {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" id="backBtn" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          뒤로
+        </button>
+        <div class="logo" id="logoBtn" onclick="goHome()">N</div>
+        <div class="header-title" id="headerTitle">노트픽 <span>NotePick</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" id="searchToggle" onclick="toggleSearch()" title="검색">🔍</button>
+        <button class="header-btn" id="favToggle" onclick="toggleFavorites()" title="즐겨찾기">⭐</button>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap" id="searchWrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="프롬프트 검색... (예: 이메일, 분석, 동화)" oninput="handleSearch(this.value)">
+    </div>
+
+    <!-- MAIN SCREEN -->
+    <div class="screen" id="mainScreen">
+      <!-- Home View -->
+      <div id="homeView">
+        <div class="hero-section">
+          <div class="hero-tagline">
+            <span class="accent">클릭 두 번</span>으로<br>완성하는 프롬프트
+          </div>
+          <div class="hero-sub">NotebookLM을 200% 활용하세요</div>
+        </div>
+
+        <!-- Random Pick -->
+        <div class="random-pick" onclick="randomPick()">
+          <span class="dice">🎲</span>
+          <div>
+            <div class="random-pick-text">오늘의 프롬프트 추천</div>
+            <div class="random-pick-sub">랜덤으로 새로운 프롬프트를 발견해 보세요</div>
+          </div>
+        </div>
+
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </div>
+
+      <!-- Subcategory View -->
+      <div id="subView" style="display:none">
+        <div class="sub-header">
+          <div class="sub-header-title" id="subTitle"></div>
+        </div>
+        <div id="subContent"></div>
+      </div>
+
+      <!-- Result View -->
+      <div id="resultView" style="display:none">
+        <div class="result-header">
+          <div class="result-title" id="resultTitle"></div>
+          <div class="result-subtitle">마음에 드는 프롬프트를 골라 복사하세요</div>
+        </div>
+        <div class="result-cards" id="resultCards"></div>
+      </div>
+
+      <!-- Favorites View -->
+      <div id="favView" style="display:none">
+        <div class="favorites-section">
+          <div class="favorites-header">⭐ 내 즐겨찾기</div>
+          <div id="favList"></div>
+        </div>
+      </div>
+
+      <!-- Search Results View -->
+      <div id="searchView" style="display:none">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon"></span>
+    <span class="toast-text"></span>
+  </div>
+
+  <script src="prompts.js"></script>
+  <script>
+    // ===== STATE =====
+    let currentView = 'home';
+    let currentCategory = null;
+    let viewHistory = [];
+    let favorites = [];
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFavorites();
+      renderCategories();
+    });
+
+    // ===== NAVIGATION =====
+    function navigateTo(view, data = {}) {
+      viewHistory.push(currentView);
+      currentView = view;
+      updateUI(view, data);
+    }
+
+    function goBack() {
+      if (viewHistory.length > 0) {
+        const prev = viewHistory.pop();
+        currentView = prev;
+        updateUI(prev, {}, true);
+      }
+    }
+
+    function goHome() {
+      viewHistory = [];
+      currentView = 'home';
+      updateUI('home', {}, true);
+      document.getElementById('searchWrap').classList.remove('visible');
+      document.getElementById('searchToggle').classList.remove('active');
+      document.getElementById('favToggle').classList.remove('active');
+    }
+
+    function updateUI(view, data = {}, isBack = false) {
+      const views = ['homeView', 'subView', 'resultView', 'favView', 'searchView'];
+      views.forEach(v => document.getElementById(v).style.display = 'none');
+
+      const backBtn = document.getElementById('backBtn');
+      const logoBtn = document.getElementById('logoBtn');
+      const headerTitle = document.getElementById('headerTitle');
+
+      if (view === 'home') {
+        document.getElementById('homeView').style.display = 'block';
+        backBtn.style.display = 'none';
+        logoBtn.style.display = 'flex';
+        headerTitle.innerHTML = '노트픽 <span>NotePick</span>';
+        document.getElementById('favToggle').classList.remove('active');
+      } else {
+        backBtn.style.display = 'flex';
+        logoBtn.style.display = 'none';
+      }
+
+      if (view === 'sub') {
+        document.getElementById('subView').style.display = 'block';
+        headerTitle.textContent = data.category?.name || '';
+        renderSubcategories(data.category);
+      } else if (view === 'result') {
+        document.getElementById('resultView').style.display = 'block';
+        headerTitle.textContent = data.subcategory?.name || '';
+        renderResults(data.prompts, data.subcategory);
+      } else if (view === 'favorites') {
+        document.getElementById('favView').style.display = 'block';
+        headerTitle.textContent = '즐겨찾기';
+        renderFavorites();
+      } else if (view === 'search') {
+        document.getElementById('searchView').style.display = 'block';
+        headerTitle.textContent = '검색 결과';
+      }
+
+      // Animate
+      const activeView = document.querySelector('[style*="display: block"], [style*="display:block"]');
+      if (activeView) {
+        activeView.style.animation = 'none';
+        activeView.offsetHeight;
+        activeView.style.animation = isBack ? 'slideInBack 0.25s ease-out' : 'slideIn 0.25s ease-out';
+      }
+
+      document.getElementById('mainScreen').scrollTop = 0;
+    }
+
+    // ===== RENDER CATEGORIES =====
+    function renderCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      grid.innerHTML = PROMPTS_DB.categories.map(cat => {
+        const totalPrompts = cat.subcategories.reduce((sum, sub) => sum + sub.prompts.length, 0);
+        return `
+          <div class="category-card" onclick="openCategory('${cat.id}')">
+            <div class="cat-icon-wrap" style="background: ${cat.gradient}">${cat.icon}</div>
+            <div class="cat-info">
+              <div class="cat-name">${cat.name}</div>
+              <div class="cat-name-en">${cat.nameEn} · ${totalPrompts}개 프롬프트</div>
+              <div class="cat-desc">${cat.description}</div>
+            </div>
+            <span class="cat-arrow">›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCategory(catId) {
+      const category = PROMPTS_DB.categories.find(c => c.id === catId);
+      if (category) {
+        currentCategory = category;
+        navigateTo('sub', { category });
+      }
+    }
+
+    // ===== RENDER SUBCATEGORIES =====
+    function renderSubcategories(category) {
+      const totalPrompts = category.subcategories.reduce((sum, sub) => sum + sub.prompts.length, 0);
+      document.getElementById('subTitle').innerHTML = `${category.icon} ${category.name} <span class="sub-header-count">${totalPrompts}개</span>`;
+
+      const content = document.getElementById('subContent');
+      content.innerHTML = category.subcategories.map(sub => `
+        <div class="subcategory-section">
+          <div class="subcategory-label">${sub.icon} ${sub.name}</div>
+          <div class="prompts-grid">
+            ${sub.prompts.map(p => `
+              <div class="prompt-card" onclick="openPrompt('${category.id}', '${sub.id}', '${p.id}')">
+                <span class="prompt-emoji">${p.image}</span>
+                <div class="prompt-title">${p.title}</div>
+                <div class="prompt-title-en">${p.titleEn}</div>
+                <div class="prompt-moods">
+                  ${p.mood.map(m => `<span class="mood-tag" style="color: ${p.moodColor}">#${m}</span>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== RENDER RESULTS =====
+    function openPrompt(catId, subId, promptId) {
+      const cat = PROMPTS_DB.categories.find(c => c.id === catId);
+      const sub = cat.subcategories.find(s => s.id === subId);
+      const prompt = sub.prompts.find(p => p.id === promptId);
+
+      const allPromptsInSub = sub.prompts;
+      const idx = allPromptsInSub.indexOf(prompt);
+      const prompts = [prompt];
+
+      for (let i = 1; prompts.length < 3 && i < allPromptsInSub.length; i++) {
+        const nextIdx = (idx + i) % allPromptsInSub.length;
+        if (!prompts.includes(allPromptsInSub[nextIdx])) {
+          prompts.push(allPromptsInSub[nextIdx]);
+        }
+      }
+
+      navigateTo('result', { prompts, subcategory: sub, category: cat });
+    }
+
+    function renderResults(prompts, subcategory) {
+      document.getElementById('resultTitle').innerHTML = `${subcategory?.icon || '✨'} ${subcategory?.name || '추천'} 프롬프트`;
+
+      const cards = document.getElementById('resultCards');
+      cards.innerHTML = prompts.map((p, i) => {
+        const isFav = favorites.some(f => f.id === p.id);
+        return `
+          <div class="result-card">
+            <div class="result-card-top">
+              <button class="fav-star ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}')" title="즐겨찾기">
+                ${isFav ? '★' : '☆'}
+              </button>
+              <div class="result-card-label">
+                <span class="emoji">${p.image}</span>
+                ${p.title}
+              </div>
+              <div class="result-card-mood">
+                ${p.mood.map(m => `<span class="mood-tag" style="color: ${p.moodColor}">#${m}</span>`).join('')}
+              </div>
+              <div class="result-prompt-text" id="prompt-${p.id}">${p.prompt}</div>
+              <div class="result-preview">${p.preview}</div>
+            </div>
+            <div class="result-card-actions">
+              <button class="result-action-btn copy-btn" onclick="copyPrompt('${p.id}', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                복사하기
+              </button>
+              <button class="result-action-btn open-btn" onclick="openNotebookLM()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                NotebookLM 열기
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===== COPY & OPEN =====
+    function copyPrompt(promptId, btn) {
+      const text = document.getElementById(`prompt-${promptId}`).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 복사됨!`;
+        showToast('✅', '프롬프트가 클립보드에 복사되었습니다');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사하기`;
+        }, 2000);
+      }).catch(() => {
+        // Fallback for mobile browsers without clipboard API
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 복사됨!`;
+        showToast('✅', '프롬프트가 클립보드에 복사되었습니다');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사하기`;
+        }, 2000);
+      });
+    }
+
+    function openNotebookLM() {
+      window.open('https://notebooklm.google.com', '_blank');
+    }
+
+    // ===== SEARCH =====
+    function toggleSearch() {
+      const wrap = document.getElementById('searchWrap');
+      const btn = document.getElementById('searchToggle');
+      const isVisible = wrap.classList.contains('visible');
+
+      if (isVisible) {
+        wrap.classList.remove('visible');
+        btn.classList.remove('active');
+        document.getElementById('searchInput').value = '';
+        if (currentView === 'search') goHome();
+      } else {
+        wrap.classList.add('visible');
+        btn.classList.add('active');
+        document.getElementById('searchInput').focus();
+      }
+    }
+
+    function handleSearch(query) {
+      if (query.length < 1) {
+        if (currentView === 'search') {
+          goHome();
+          document.getElementById('searchWrap').classList.add('visible');
+        }
+        return;
+      }
+
+      const results = [];
+      const q = query.toLowerCase();
+
+      PROMPTS_DB.categories.forEach(cat => {
+        cat.subcategories.forEach(sub => {
+          sub.prompts.forEach(p => {
+            const searchStr = `${p.title} ${p.titleEn} ${p.mood.join(' ')} ${p.prompt} ${cat.name} ${sub.name}`.toLowerCase();
+            if (searchStr.includes(q)) {
+              results.push({ ...p, categoryName: cat.name, subName: sub.name, catId: cat.id, subId: sub.id });
+            }
+          });
+        });
+      });
+
+      const views = ['homeView', 'subView', 'resultView', 'favView'];
+      views.forEach(v => document.getElementById(v).style.display = 'none');
+      document.getElementById('searchView').style.display = 'block';
+      document.getElementById('backBtn').style.display = 'flex';
+      document.getElementById('logoBtn').style.display = 'none';
+      currentView = 'search';
+
+      const container = document.getElementById('searchResults');
+      if (results.length === 0) {
+        container.innerHTML = `
+          <div class="empty-favorites">
+            <span class="big-emoji">🔍</span>
+            <div>'${query}'에 대한 결과가 없습니다</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="search-results-count">${results.length}개의 프롬프트를 찾았습니다</div>
+          <div class="prompts-grid">
+            ${results.map(p => `
+              <div class="prompt-card" onclick="openPromptDirect('${p.catId}', '${p.subId}', '${p.id}')">
+                <span class="prompt-emoji">${p.image}</span>
+                <div class="prompt-title">${p.title}</div>
+                <div class="prompt-title-en">${p.categoryName} › ${p.subName}</div>
+                <div class="prompt-moods">
+                  ${p.mood.map(m => `<span class="mood-tag" style="color: ${p.moodColor}">#${m}</span>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function openPromptDirect(catId, subId, promptId) {
+      const cat = PROMPTS_DB.categories.find(c => c.id === catId);
+      const sub = cat.subcategories.find(s => s.id === subId);
+      const prompt = sub.prompts.find(p => p.id === promptId);
+
+      const prompts = [prompt];
+      const allInSub = sub.prompts;
+      const idx = allInSub.indexOf(prompt);
+      for (let i = 1; prompts.length < 3 && i < allInSub.length; i++) {
+        prompts.push(allInSub[(idx + i) % allInSub.length]);
+      }
+
+      navigateTo('result', { prompts, subcategory: sub, category: cat });
+    }
+
+    // ===== FAVORITES =====
+    function loadFavorites() {
+      try {
+        favorites = JSON.parse(localStorage.getItem('notepick_favorites') || '[]');
+      } catch { favorites = []; }
+    }
+
+    function saveFavorites() {
+      localStorage.setItem('notepick_favorites', JSON.stringify(favorites));
+    }
+
+    function toggleFav(promptId) {
+      const idx = favorites.findIndex(f => f.id === promptId);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast('💔', '즐겨찾기에서 제거되었습니다');
+      } else {
+        let found = null;
+        PROMPTS_DB.categories.forEach(cat => {
+          cat.subcategories.forEach(sub => {
+            sub.prompts.forEach(p => {
+              if (p.id === promptId) {
+                found = { ...p, catName: cat.name, subName: sub.name, catId: cat.id, subId: sub.id };
+              }
+            });
+          });
+        });
+        if (found) {
+          favorites.push(found);
+          showToast('⭐', '즐겨찾기에 추가되었습니다');
+        }
+      }
+      saveFavorites();
+
+      document.querySelectorAll('.fav-star').forEach(star => {
+        const id = star.getAttribute('onclick').match(/'([^']+)'/)?.[1];
+        if (id) {
+          const isFav = favorites.some(f => f.id === id);
+          star.className = `fav-star ${isFav ? 'active' : ''}`;
+          star.textContent = isFav ? '★' : '☆';
+        }
+      });
+    }
+
+    function toggleFavorites() {
+      const btn = document.getElementById('favToggle');
+      if (currentView === 'favorites') {
+        goHome();
+        btn.classList.remove('active');
+      } else {
+        btn.classList.add('active');
+        navigateTo('favorites');
+      }
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById('favList');
+      if (favorites.length === 0) {
+        list.innerHTML = `
+          <div class="empty-favorites">
+            <span class="big-emoji">📚</span>
+            <div>자주 쓰는 프롬프트를 저장해보세요</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = favorites.map(f => `
+        <div class="fav-card" onclick="openPromptDirect('${f.catId}', '${f.subId}', '${f.id}')">
+          <span class="fav-emoji">${f.image}</span>
+          <div class="fav-info">
+            <div class="fav-name">${f.title}</div>
+            <div class="fav-cat">${f.catName} › ${f.subName}</div>
+          </div>
+          <button class="fav-remove" onclick="event.stopPropagation(); removeFav('${f.id}')" title="제거">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeFav(id) {
+      favorites = favorites.filter(f => f.id !== id);
+      saveFavorites();
+      renderFavorites();
+      showToast('💔', '즐겨찾기에서 제거되었습니다');
+    }
+
+    // ===== RANDOM PICK =====
+    function randomPick() {
+      const allPrompts = [];
+      PROMPTS_DB.categories.forEach(cat => {
+        cat.subcategories.forEach(sub => {
+          sub.prompts.forEach(p => {
+            allPrompts.push({ ...p, catId: cat.id, subId: sub.id, catName: cat.name, subName: sub.name });
+          });
+        });
+      });
+
+      const shuffled = allPrompts.sort(() => 0.5 - Math.random());
+      const picks = shuffled.slice(0, 3);
+
+      navigateTo('result', {
+        prompts: picks,
+        subcategory: { name: '오늘의 추천', icon: '🎲' }
+      });
+    }
+
+    // ===== TOAST =====
+    function showToast(icon, text) {
+      const toast = document.getElementById('toast');
+      toast.querySelector('.toast-icon').textContent = icon;
+      toast.querySelector('.toast-text').textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ===== BACK BUTTON (Android) =====
+    window.addEventListener('popstate', () => {
+      if (viewHistory.length > 0) {
+        goBack();
+      }
+    });
+
+    // Push state on navigation for Android back button support
+    const origNavigateTo = navigateTo;
+    navigateTo = function(view, data = {}) {
+      history.pushState({ view }, '');
+      origNavigateTo(view, data);
+    };
+  </script>
+</body>
+</html>
